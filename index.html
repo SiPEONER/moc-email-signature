@@ -262,7 +262,7 @@
 <div class="sheet">
 
 <header class="hero">
-  <p class="micro kicker">Doc no. MOC-TPL-SIG // Rev 1.1 // Internal tool</p>
+  <p class="micro kicker">Doc no. MOC-TPL-SIG // Rev 1.2 // Internal tool</p>
   <h1>Email Signature</h1>
   <div class="hero-row">
     <p class="stamp">Signature Generator</p>
@@ -315,6 +315,10 @@
       <h2 id="h-preview">02 // Live preview</h2>
       <span class="micro">Updates as you type</span>
     </div>
+    <div class="preview-tabs" role="group" aria-label="Signature layout">
+      <button type="button" id="lay-standard" aria-pressed="true">Layout // Standard</button>
+      <button type="button" id="lay-flush" aria-pressed="false">Layout // Flush left</button>
+    </div>
     <div class="preview-tabs" role="group" aria-label="Preview background">
       <button type="button" id="bg-light" aria-pressed="true">Light inbox</button>
       <button type="button" id="bg-dark" aria-pressed="false">Dark inbox</button>
@@ -339,6 +343,7 @@
         <li><span>Colors are black, white and gray only, per the <a href="https://moc-brand-site.vercel.app/" target="_blank" rel="noopener">MOC Brand Guidelines</a>.</span></li>
         <li><span>The website line (mocproducts.com) is fixed and not editable here.</span></li>
         <li><span>The signature sits on a fixed white card with the boxed MOC logo, so it stays readable in dark mode in any email app.</span></li>
+        <li><span>Standard layout keeps a margin inside the card on every side. Flush left drops the left margin so the logo lines up with your email text // in a dark inbox the card's edge then sits against the logo.</span></li>
       </ul>
     </div>
   </section>
@@ -385,7 +390,7 @@
 
 <footer>
   <p class="micro reg">MOC Products // Internal tool // For team distribution</p>
-  <p class="micro">MOC-TPL-SIG // Rev 1.1</p>
+  <p class="micro">MOC-TPL-SIG // Rev 1.2</p>
 </footer>
 
 </div>
@@ -436,6 +441,12 @@
     return String(raw || '').trim();
   }
 
+  // Layout (2026-12-15): "standard" keeps the card's padding on every side.
+  // "Flush left" drops only the left padding, so the logo lines up with the
+  // body text of the email. Top, right and bottom padding stay, so the card
+  // still frames the signature in dark mode; only its left edge sits tight.
+  var flushLeft = false;
+
   function buildSignatureHtml(logoSrc) {
     var name = esc(els.name.value.trim().toUpperCase());
     var title = esc(els.title.value.trim().toUpperCase());
@@ -466,7 +477,7 @@
     // would vanish on a dark background.
     return [
       '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse; background-color:#ffffff;">',
-      '<tr><td style="padding:16px 20px;">',
+      '<tr><td style="padding:' + (flushLeft ? '16px 20px 16px 0' : '16px 20px') + ';">',
       '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse; font-family:Arial,Helvetica,sans-serif;">',
       '<tr>',
       '<td style="padding:6px 18px 6px 0; border-right:2px solid #000000;" valign="top">',
@@ -593,6 +604,18 @@
   }
   bgLight.addEventListener('click', function () { setBg(false); });
   bgDark.addEventListener('click', function () { setBg(true); });
+
+  // Standard or flush-left card.
+  var layStandard = document.getElementById('lay-standard');
+  var layFlush = document.getElementById('lay-flush');
+  function setLayout(flush) {
+    flushLeft = flush;
+    layStandard.setAttribute('aria-pressed', String(!flush));
+    layFlush.setAttribute('aria-pressed', String(flush));
+    render();
+  }
+  layStandard.addEventListener('click', function () { setLayout(false); });
+  layFlush.addEventListener('click', function () { setLayout(true); });
 
   render();
 })();
